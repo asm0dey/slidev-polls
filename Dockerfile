@@ -15,7 +15,7 @@
 #      on :8080. Per-layer COPY keeps `lib/` (big, rarely changes) in its
 #      own Docker layer separate from the app jar and AOT cache.
 
-FROM oven/bun:1@sha256:ec06c3b6cea04192ae6770c434f668ca41d343ad19fa6472216c7b48be39c598 AS frontends-builder
+FROM oven/bun:1@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS frontends-builder
 WORKDIR /build
 COPY frontends/package.json frontends/bun.lock frontends/tsconfig.base.json frontends/eslint.config.js frontends/playwright.config.ts ./
 COPY frontends/shared ./shared
@@ -30,7 +30,7 @@ RUN bun run --filter '@slidev-polls/shared'     build \
 
 # ---------------------------------------------------------------------------
 
-FROM bellsoft/hardened-liberica-runtime-container:jdk-25.0.4_9-glibc@sha256:0b1aac64cba1baab4c5b9ee53501a8e7386ea428ce00efd106790f5a9942990c AS backend-builder
+FROM bellsoft/hardened-liberica-runtime-container:jdk-25.0.5.1-glibc@sha256:e0c44e7e8d65c6eeac119bb058501d7c018857ac3923ef1fb8294931f5021710 AS backend-builder
 WORKDIR /src
 
 COPY mvnw ./
@@ -55,7 +55,7 @@ RUN ./mvnw package -Dmaven.test.skip=true -Dspotless.check.skip=true
 
 # ---------------------------------------------------------------------------
 
-FROM bellsoft/hardened-liberica-runtime-container:jre-25.0.4_9-distroless-glibc@sha256:4bd607157e4e5f2a23d82a0124ccc943e4a937e7677ab81b8add04d4e211c23a AS aot-trainer
+FROM bellsoft/hardened-liberica-runtime-container:jre-25.0.5.1-distroless-glibc@sha256:2fcf2aa93aed568cfb3b44fdfcbc372c267a51562632ae7013f88a367d1e2392 AS aot-trainer
 WORKDIR /app
 COPY --from=backend-builder /src/target/slidev-polls-0.0.1-SNAPSHOT.jar /tmp/slidev-polls-0.0.1-SNAPSHOT.jar
 
@@ -78,7 +78,7 @@ RUN ["java", \
 
 # ---------------------------------------------------------------------------
 
-FROM bellsoft/hardened-liberica-runtime-container:jre-25.0.4_9-distroless-glibc@sha256:4bd607157e4e5f2a23d82a0124ccc943e4a937e7677ab81b8add04d4e211c23a AS runtime
+FROM bellsoft/hardened-liberica-runtime-container:jre-25.0.5.1-distroless-glibc@sha256:2fcf2aa93aed568cfb3b44fdfcbc372c267a51562632ae7013f88a367d1e2392 AS runtime
 WORKDIR /app
 COPY --from=aot-trainer /app/lib/ /app/lib/
 COPY --from=aot-trainer /app/slidev-polls-0.0.1-SNAPSHOT.jar /app/
