@@ -18,8 +18,8 @@
     "vue-router": "^5.0.6"
   },
   "devDependencies": {
-    "@fontsource/inter": "^5",
-    "@fontsource/jetbrains-mono": "^5",
+    "@fontsource/inter": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^6.0.0",
     "@vitejs/plugin-vue": "^6.0.6",
     "@vue/test-utils": "^2.4.10",
     "jsdom": "^30.0.0",
